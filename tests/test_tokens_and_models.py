@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from agent_context_compaction_evaluator.models import (
@@ -34,6 +35,15 @@ class TokenEstimatorTests(unittest.TestCase):
     def test_invalid_chars_per_token_rejected(self):
         with self.assertRaises(ValueError):
             CharRatioTokenEstimator(chars_per_token=0)
+
+    def test_non_finite_chars_per_token_rejected(self):
+        for value in (math.nan, math.inf):
+            with self.assertRaises(ValueError):
+                CharRatioTokenEstimator(chars_per_token=value)
+
+    def test_negative_message_overhead_rejected(self):
+        with self.assertRaises(ValueError):
+            estimate_message_tokens("hello", overhead=-1)
 
     def test_truncate_fits_budget_and_marks_cut(self):
         text = "This is a fairly long sentence that will not fit in ten tokens."

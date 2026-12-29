@@ -51,8 +51,10 @@ class CharRatioTokenEstimator:
     """The default estimator: ``ceil(len(text) / chars_per_token)``."""
 
     def __init__(self, chars_per_token: int = CHARS_PER_TOKEN) -> None:
-        if chars_per_token <= 0:
-            raise ValueError("chars_per_token must be positive")
+        # NaN would make every estimate raise inside math.ceil and infinity
+        # would report one token for any text, so reject both up front.
+        if not math.isfinite(chars_per_token) or chars_per_token <= 0:
+            raise ValueError("chars_per_token must be positive and finite")
         self.chars_per_token = chars_per_token
 
     def estimate(self, text: str) -> int:
@@ -76,6 +78,8 @@ def estimate_message_tokens(
     overhead: int = MESSAGE_OVERHEAD_TOKENS,
 ) -> int:
     """Estimate tokens for one chat message, including template overhead."""
+    if overhead < 0:
+        raise ValueError("overhead must not be negative")
     return overhead + estimator.estimate(content)
 
 
