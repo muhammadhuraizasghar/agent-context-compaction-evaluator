@@ -88,6 +88,17 @@ class SplitSentencesTests(unittest.TestCase):
         )
 
 
+    def test_abbreviations_do_not_split_sentences(self):
+        self.assertEqual(
+            split_sentences("Dr. Smith approved it, e.g. the budget. Ms. Lee agreed."),
+            ["Dr. Smith approved it, e.g. the budget.", "Ms. Lee agreed."],
+        )
+        self.assertEqual(
+            split_sentences("The U.S. rollout finished. It worked."),
+            ["The U.S. rollout finished.", "It worked."],
+        )
+
+
 class SummarizerTests(unittest.TestCase):
     def test_summary_respects_token_budget(self):
         msgs = messages(

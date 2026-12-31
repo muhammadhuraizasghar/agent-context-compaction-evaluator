@@ -8,6 +8,15 @@ from collections import Counter
 _WORD_RE = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
 _SENTENCE_RE = re.compile(r"[^.!?\n]+[.!?]?")
 
+#: Abbreviations whose full stop is not a sentence boundary. Without this,
+#: "Dr. Smith approved it. e.g. the budget." split into fragments ("Dr.",
+#: "e.", "g.") that polluted summary sentence scoring and answer ranking.
+_ABBREVIATION_RE = re.compile(
+    r"\b(?:Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St|vs|etc|approx|Fig|No)\."
+    r"|\b(?:e\.g|i\.e|U\.S|U\.K)\.",
+    re.IGNORECASE,
+)
+
 #: Function words that carry no topical signal for retrieval or salience.
 STOPWORDS = frozenset(
     """
@@ -42,13 +51,19 @@ def split_sentences(text: str) -> list[str]:
     A decimal point between digits is not a sentence boundary, so values
     such as ``3.14`` and version strings such as ``1.2.3`` stay intact
     instead of being split into fragments that lose the original value.
+    Common abbreviations (``Dr.``, ``e.g.``, ``U.S.``) are likewise kept
+    inside their sentence.
     A leading bullet marker (``- ``, ``* ``, ``• ``) is stripped, but a
     leading minus sign on a number is preserved.
     """
     sentences = []
     for chunk in text.split("\n"):
-        # Protect digit.digit dots while splitting, then restore them.
+        # Protect digit.digit dots and abbreviation dots while splitting,
+        # then restore them.
         protected = re.sub(r"(?<=\d)\.(?=\d)", "\x00", chunk)
+        protected = _ABBREVIATION_RE.sub(
+            lambda m: m.group(0).replace(".", "\x00"), protected
+        )
         for match in _SENTENCE_RE.findall(protected):
             sentence = match.strip(" \t")
             for bullet in ("- ", "* ", "• "):
