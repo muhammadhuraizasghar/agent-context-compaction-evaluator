@@ -66,12 +66,32 @@ def extract_answer(
     return best_sentence
 
 
+def _contains_value(text: str, expected_value: str) -> bool:
+    """Case-insensitive containment that respects value boundaries.
+
+    A plain substring check scores expected ``"42"`` as present in
+    ``"420 items"`` and expected ``"TXN-4829"`` as present in
+    ``"TXN-48291"``, inflating both probe success and retention. When the
+    expected value starts or ends with a word character, the neighbouring
+    character in the text must not also be a word character (or a hyphen
+    joining it into a longer identifier).
+    """
+    if not expected_value:
+        return False
+    pattern = re.escape(expected_value)
+    if expected_value[0].isalnum() or expected_value[0] == "_":
+        pattern = r"(?<![A-Za-z0-9_-])" + pattern
+    if expected_value[-1].isalnum() or expected_value[-1] == "_":
+        pattern = pattern + r"(?![A-Za-z0-9_-])"
+    return re.search(pattern, text, re.IGNORECASE) is not None
+
+
 def answer_is_correct(answer: str | None, expected_value: str) -> bool:
     if answer is None:
         return False
-    return expected_value.lower() in answer.lower()
+    return _contains_value(answer, expected_value)
 
 
 def value_is_retained(context_text: str, expected_value: str) -> bool:
     """True when the exact value appears anywhere in the compacted context."""
-    return expected_value.lower() in context_text.lower()
+    return _contains_value(context_text, expected_value)

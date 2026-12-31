@@ -150,6 +150,15 @@ class AnsweringTests(unittest.TestCase):
         self.assertTrue(value_is_retained(self.CONTEXT, "txn-48291"))
         self.assertFalse(value_is_retained(self.CONTEXT, "TXN-00000"))
 
+    def test_value_matching_respects_boundaries(self):
+        # A shorter expected value must not match inside a longer number
+        # or identifier, which previously inflated success and retention.
+        self.assertFalse(answer_is_correct("total 420 items", "42"))
+        self.assertTrue(answer_is_correct("total 42 items", "42"))
+        self.assertFalse(value_is_retained("id TXN-48291 closed", "TXN-4829"))
+        self.assertFalse(value_is_retained("id TXN-48291 closed", "48291"))
+        self.assertTrue(value_is_retained("budget is $31,000 today", "$31,000"))
+
 
 if __name__ == "__main__":
     unittest.main()
