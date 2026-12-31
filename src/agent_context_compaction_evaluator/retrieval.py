@@ -77,6 +77,10 @@ class TfidfIndex:
         Ties break toward the earlier message so results are deterministic.
         Messages with zero similarity are omitted.
         """
+        if top_k is not None and top_k < 0:
+            # hits[:-1] would silently drop the last hit instead of
+            # signalling the caller passed a nonsensical limit.
+            raise ValueError("top_k must not be negative")
         qvec = self.query_vector(query)
         if not qvec or not self.messages:
             return []

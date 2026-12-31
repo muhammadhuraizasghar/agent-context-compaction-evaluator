@@ -45,6 +45,13 @@ class TfidfTests(unittest.TestCase):
         hits = self.index.search("payment gateway checkout", top_k=1)
         self.assertEqual(len(hits), 1)
 
+    def test_negative_top_k_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.index.search("payment gateway checkout", top_k=-1)
+        self.assertEqual(
+            self.index.search("payment gateway checkout", top_k=0), []
+        )
+
     def test_identifier_is_searchable_as_a_unit(self):
         index = TfidfIndex(
             messages(
