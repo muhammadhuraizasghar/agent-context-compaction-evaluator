@@ -11,15 +11,25 @@ Keep a Changelog, and versions follow semantic versioning.
   data-sharing boundaries around plugged-in summarizers and retained text.
 - Runnable example of benchmarking a custom summarizer against the
   truncation baseline (`examples/custom_summarizer_strategy.py`).
+- Budget-sweep example printing probe success per strategy across budgets
+  (`examples/budget_sweep_report.py`).
+- Metrics accounting tests pinning compaction-call counts for query-blind
+  versus query-aware strategies and per-probe token averages.
+- "Interpreting a run" guidance in the README, covering budget validation,
+  retention versus probe success, and compaction-call accounting.
 
 ### Fixed
 
 - `CharRatioTokenEstimator` now rejects NaN and infinite
   `chars_per_token` values, and `estimate_message_tokens` rejects a
   negative overhead instead of under-counting message cost.
-
-- Troubleshooting guidance for interpreting compaction quality results,
-  including why a high retention score can still hide multi-hop failures.
+- Sentence splitting no longer breaks decimal values (`3.14`) or version
+  strings (`1.2.3`) into fragments, and a leading minus sign on a number
+  is preserved instead of being stripped as a bullet marker.
+- `evaluate` now rejects an empty strategy list, an empty budget list,
+  non-positive budgets, and duplicate budgets, instead of returning an
+  empty report that crashed the Markdown formatter or duplicate result
+  rows. The CLI rejects duplicate `--budgets` values the same way.
 
 ## [0.1.0] - 2026-12-22
 
