@@ -252,6 +252,26 @@ Probe success by fact position at budget 512:
   (swap in a real tokenizer), and `CompactionStrategy` (add a strategy) are
   protocols, so the baselines here are a floor to beat, not a closed set.
 
+## Interpreting a run
+
+- Budgets must be positive and distinct. `evaluate` and the CLI reject an
+  empty strategy list, an empty budget list, and duplicate budgets, so a
+  repeated budget cannot appear as two independent rows in a report.
+- Compare strategies at the same budget first. A larger budget buys every
+  strategy more room; the interesting question is which strategy keeps
+  probe success highest when the budget is tight.
+- Retention and probe success measure different things. High retention
+  with low success means fact values survive compaction but the extractor
+  is distracted by near-miss sentences, which is a context-ordering
+  problem rather than a storage problem.
+- Query-aware strategies (retrieval, hybrid) compact once per probe;
+  query-blind ones compact once per transcript. The `compaction_calls`
+  field in JSON output makes that cost difference explicit, and token
+  averages are reported per probe so both kinds stay comparable.
+- Decimal values and version strings are preserved by sentence splitting,
+  so a fact such as a `3.14` threshold is probed as one value instead of
+  two fragments.
+
 ## Limitations
 
 - **Synthetic transcripts.** Facts are stated once, in a single clean
@@ -290,7 +310,7 @@ Probe success by fact position at budget 512:
 ## Development
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests -v   # 57 tests, no deps
+PYTHONPATH=src python -m unittest discover -s tests -v   # 71 tests, no deps
 pip install -e ".[dev]" && python -m pytest             # same suite via pytest
 ```
 
