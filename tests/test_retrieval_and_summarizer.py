@@ -11,6 +11,7 @@ from agent_context_compaction_evaluator.summarizer import (
     ExtractiveSummarizer,
     score_sentences,
 )
+from agent_context_compaction_evaluator.text import split_sentences
 from agent_context_compaction_evaluator.tokens import estimate_tokens
 
 
@@ -58,6 +59,26 @@ class TfidfTests(unittest.TestCase):
         first = [h.message.index for h in self.index.search("payment checkout")]
         second = [h.message.index for h in self.index.search("payment checkout")]
         self.assertEqual(first, second)
+
+
+class SplitSentencesTests(unittest.TestCase):
+    def test_decimal_values_are_not_split(self):
+        self.assertEqual(
+            split_sentences("The threshold is 3.14 units. It held."),
+            ["The threshold is 3.14 units.", "It held."],
+        )
+
+    def test_version_strings_stay_intact(self):
+        self.assertEqual(
+            split_sentences("Version 1.2.3 shipped today."),
+            ["Version 1.2.3 shipped today."],
+        )
+
+    def test_leading_minus_sign_is_preserved_but_bullets_are_stripped(self):
+        self.assertEqual(
+            split_sentences("-5 degrees was recorded.\n- bullet point here."),
+            ["-5 degrees was recorded.", "bullet point here."],
+        )
 
 
 class SummarizerTests(unittest.TestCase):

@@ -37,11 +37,25 @@ def content_tokens(text: str) -> list[str]:
 
 
 def split_sentences(text: str) -> list[str]:
-    """Split text into trimmed sentences (newlines also break sentences)."""
+    """Split text into trimmed sentences (newlines also break sentences).
+
+    A decimal point between digits is not a sentence boundary, so values
+    such as ``3.14`` and version strings such as ``1.2.3`` stay intact
+    instead of being split into fragments that lose the original value.
+    A leading bullet marker (``- ``, ``* ``, ``• ``) is stripped, but a
+    leading minus sign on a number is preserved.
+    """
     sentences = []
     for chunk in text.split("\n"):
-        for match in _SENTENCE_RE.findall(chunk):
-            sentence = match.strip(" \t-•*")
+        # Protect digit.digit dots while splitting, then restore them.
+        protected = re.sub(r"(?<=\d)\.(?=\d)", "\x00", chunk)
+        for match in _SENTENCE_RE.findall(protected):
+            sentence = match.strip(" \t")
+            for bullet in ("- ", "* ", "• "):
+                if sentence.startswith(bullet):
+                    sentence = sentence[len(bullet):].strip(" \t")
+                    break
+            sentence = sentence.replace("\x00", ".")
             if sentence:
                 sentences.append(sentence)
     return sentences
