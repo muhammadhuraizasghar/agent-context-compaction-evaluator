@@ -123,6 +123,35 @@ class MetricsTests(unittest.TestCase):
         self.assertIn("Probe success by fact position", markdown)
 
 
+class EvaluateValidationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.benchmark = generate_benchmark(
+            seed=1, num_transcripts=1, num_turns=10, facts_per_transcript=3
+        )
+
+    def test_empty_strategies_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(self.benchmark, [], budgets=(128,))
+
+    def test_empty_budgets_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(self.benchmark, default_strategies(), budgets=())
+
+    def test_non_positive_budget_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(self.benchmark, default_strategies(), budgets=(128, 0))
+
+    def test_duplicate_budgets_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate(self.benchmark, default_strategies(), budgets=(256, 256))
+
+    def test_cli_rejects_duplicate_budgets(self):
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                main(["eval", "--budgets", "256,256"])
+
+
 class CliTests(unittest.TestCase):
     def run_cli(self, argv):
         stdout, stderr = io.StringIO(), io.StringIO()

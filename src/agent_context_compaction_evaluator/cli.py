@@ -28,6 +28,10 @@ def _parse_budgets(raw: str) -> tuple[int, ...]:
         ) from None
     if not budgets or any(b <= 0 for b in budgets):
         raise argparse.ArgumentTypeError("budgets must be positive integers")
+    if len(set(budgets)) != len(budgets):
+        raise argparse.ArgumentTypeError(
+            "budgets must not contain duplicates"
+        )
     return budgets
 
 

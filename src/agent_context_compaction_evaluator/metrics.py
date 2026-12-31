@@ -163,6 +163,16 @@ def evaluate(
     """Run every strategy at every budget over the benchmark transcripts."""
     if not benchmark:
         raise ValueError("benchmark must contain at least one transcript")
+    if not strategies:
+        raise ValueError("at least one strategy is required")
+    if not budgets:
+        raise ValueError("at least one budget is required")
+    if any(budget <= 0 for budget in budgets):
+        raise ValueError("budgets must be positive integers")
+    if len(set(budgets)) != len(budgets):
+        # A repeated budget would produce duplicate result rows that look
+        # like independent measurements in tables and reports.
+        raise ValueError("budgets must not contain duplicates")
     results: list[StrategyResult] = []
     for strategy in strategies:
         query_aware = strategy.name in QUERY_AWARE_STRATEGIES
