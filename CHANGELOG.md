@@ -17,9 +17,18 @@ Keep a Changelog, and versions follow semantic versioning.
   versus query-aware strategies and per-probe token averages.
 - "Interpreting a run" guidance in the README, covering budget validation,
   retention versus probe success, and compaction-call accounting.
+- Custom token estimator example (`examples/custom_token_estimator.py`)
+  showing a word-ratio estimator plugged into every default strategy.
 
 ### Fixed
 
+- Probe success and fact retention now match expected values on value
+  boundaries instead of raw substrings, so `42` no longer matches inside
+  `420` and a shorter identifier no longer matches inside a longer one.
+- `TfidfIndex.search` rejects a negative `top_k` instead of silently
+  slicing hits from the end of the ranking.
+- Sentence splitting keeps common abbreviations (`Dr.`, `e.g.`, `U.S.`)
+  inside their sentence instead of emitting fragments.
 - `CharRatioTokenEstimator` now rejects NaN and infinite
   `chars_per_token` values, and `estimate_message_tokens` rejects a
   negative overhead instead of under-counting message cost.

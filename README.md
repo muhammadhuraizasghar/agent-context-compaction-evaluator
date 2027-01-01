@@ -271,6 +271,14 @@ Probe success by fact position at budget 512:
 - Decimal values and version strings are preserved by sentence splitting,
   so a fact such as a `3.14` threshold is probed as one value instead of
   two fragments.
+- Expected values are matched on value boundaries, not as raw substrings,
+  so an expected `42` does not count as retained inside `420`, and a
+  shorter identifier does not match inside a longer one.
+- Token counts follow the estimator you pass in. The default approximates
+  BPE tokenizers at four characters per token; hold the estimator constant
+  inside one comparison, since the same nominal budget buys a different
+  amount of text under a different estimator
+  (`examples/custom_token_estimator.py`).
 
 ## Limitations
 
