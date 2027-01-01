@@ -107,3 +107,19 @@ class ModelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MessageValidationTests(unittest.TestCase):
+    def test_non_string_content_rejected_at_construction(self):
+        with self.assertRaises(ValueError):
+            Message(role="user", content=123)  # type: ignore[arg-type]
+
+    def test_boolean_index_rejected(self):
+        with self.assertRaises(ValueError):
+            Message(role="user", content="hi", index=True)
+
+    def test_transcript_rejects_non_message_items(self):
+        with self.assertRaises(ValueError):
+            Transcript("hello")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            Transcript([{"role": "user", "content": "hi"}])  # type: ignore[list-item]

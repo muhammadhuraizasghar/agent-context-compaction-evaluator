@@ -29,6 +29,14 @@ class Message:
             raise ValueError(
                 f"invalid role {self.role!r}; expected one of {VALID_ROLES}"
             )
+        # Non-string content only failed later, deep inside the token
+        # estimator or sentence splitter, with an error that named neither
+        # the message nor the field. A boolean index is an int subclass,
+        # so True would silently sort as position 1.
+        if not isinstance(self.content, str):
+            raise ValueError("message content must be a string")
+        if isinstance(self.index, bool) or not isinstance(self.index, int):
+            raise ValueError("message index must be an integer")
 
     def token_cost(self, estimator: TokenEstimator = DEFAULT_ESTIMATOR) -> int:
         return estimate_message_tokens(self.content, estimator)
@@ -48,9 +56,18 @@ class Transcript:
     def __init__(self, messages: Iterable[Message]) -> None:
         # Re-index defensively: callers may build messages with placeholder
         # indices, but inside a transcript the position is authoritative.
+        items = list(messages)
+        for item in items:
+            if not isinstance(item, Message):
+                # Transcript("hello") iterated characters and failed with
+                # AttributeError on str.role instead of naming the mistake.
+                raise ValueError(
+                    "transcript messages must be Message instances, "
+                    f"got {type(item).__name__}"
+                )
         msgs = tuple(
             Message(role=m.role, content=m.content, index=i, metadata=m.metadata)
-            for i, m in enumerate(messages)
+            for i, m in enumerate(items)
         )
         object.__setattr__(self, "messages", msgs)
 
