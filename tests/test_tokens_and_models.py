@@ -123,3 +123,19 @@ class MessageValidationTests(unittest.TestCase):
             Transcript("hello")  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             Transcript([{"role": "user", "content": "hi"}])  # type: ignore[list-item]
+
+
+class TokenArgumentValidationTests(unittest.TestCase):
+    def test_boolean_chars_per_token_rejected(self):
+        with self.assertRaises(ValueError):
+            CharRatioTokenEstimator(True)  # type: ignore[arg-type]
+
+    def test_fractional_overhead_rejected(self):
+        with self.assertRaises(ValueError):
+            estimate_message_tokens("hi", overhead=1.5)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            estimate_message_tokens("hi", overhead=True)
+
+    def test_fractional_truncate_budget_rejected(self):
+        with self.assertRaises(ValueError):
+            truncate_text_to_tokens("hello world", 2.5)  # type: ignore[arg-type]

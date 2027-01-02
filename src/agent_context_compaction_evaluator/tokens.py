@@ -53,7 +53,7 @@ class CharRatioTokenEstimator:
     def __init__(self, chars_per_token: int = CHARS_PER_TOKEN) -> None:
         # NaN would make every estimate raise inside math.ceil and infinity
         # would report one token for any text, so reject both up front.
-        if not math.isfinite(chars_per_token) or chars_per_token <= 0:
+        if isinstance(chars_per_token, bool) or not isinstance(chars_per_token, (int, float)) or not math.isfinite(chars_per_token) or chars_per_token <= 0:
             raise ValueError("chars_per_token must be positive and finite")
         self.chars_per_token = chars_per_token
 
@@ -78,8 +78,10 @@ def estimate_message_tokens(
     overhead: int = MESSAGE_OVERHEAD_TOKENS,
 ) -> int:
     """Estimate tokens for one chat message, including template overhead."""
-    if overhead < 0:
-        raise ValueError("overhead must not be negative")
+    if isinstance(overhead, bool) or not isinstance(overhead, int) or overhead < 0:
+        # A fractional overhead made every message cost a float, so token
+        # totals stopped being integers and budget comparisons drifted.
+        raise ValueError("overhead must be a non-negative integer")
     return overhead + estimator.estimate(content)
 
 
@@ -95,6 +97,8 @@ def truncate_text_to_tokens(
     The search is a binary search over prefix length, so it works with any
     monotonic estimator, not just the character-ratio default.
     """
+    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int):
+        raise ValueError("max_tokens must be an integer")
     if max_tokens <= 0:
         return ""
     if estimator.estimate(text) <= max_tokens:
