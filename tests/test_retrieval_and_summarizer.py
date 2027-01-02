@@ -180,3 +180,14 @@ class AnsweringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TopKValidationTests(unittest.TestCase):
+    def test_float_and_boolean_top_k_rejected(self):
+        index = TfidfIndex(messages("alpha beta gamma", "alpha delta"))
+        with self.assertRaises(ValueError):
+            index.search("alpha", top_k=1.5)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            index.search("alpha", top_k=True)
+
+

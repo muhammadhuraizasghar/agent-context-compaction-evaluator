@@ -77,10 +77,13 @@ class TfidfIndex:
         Ties break toward the earlier message so results are deterministic.
         Messages with zero similarity are omitted.
         """
-        if top_k is not None and top_k < 0:
+        if top_k is not None and (
+            isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 0
+        ):
             # hits[:-1] would silently drop the last hit instead of
-            # signalling the caller passed a nonsensical limit.
-            raise ValueError("top_k must not be negative")
+            # signalling the caller passed a nonsensical limit; a float
+            # limit crashed the slice and True silently meant top_k=1.
+            raise ValueError("top_k must be a non-negative integer")
         qvec = self.query_vector(query)
         if not qvec or not self.messages:
             return []
