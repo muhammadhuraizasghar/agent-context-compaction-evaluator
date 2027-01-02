@@ -257,6 +257,10 @@ Probe success by fact position at budget 512:
 - Budgets must be positive and distinct. `evaluate` and the CLI reject an
   empty strategy list, an empty budget list, and duplicate budgets, so a
   repeated budget cannot appear as two independent rows in a report.
+  The same fail-fast rule applies to the inputs around a run: message
+  content must be a string, token counts and `top_k` must be whole numbers
+  rather than booleans or fractions, and a negative fact value keeps its
+  sign when the extractor reads it back.
 - Compare strategies at the same budget first. A larger budget buys every
   strategy more room; the interesting question is which strategy keeps
   probe success highest when the budget is tight.

@@ -39,6 +39,19 @@ Keep a Changelog, and versions follow semantic versioning.
   non-positive budgets, and duplicate budgets, instead of returning an
   empty report that crashed the Markdown formatter or duplicate result
   rows. The CLI rejects duplicate `--budgets` values the same way.
+- `Message` now rejects non-string content and boolean indices at
+  construction, and `Transcript` rejects non-`Message` items with a clear
+  error instead of an `AttributeError` from iterating a string.
+- Token helpers now reject boolean or fractional counts:
+  `CharRatioTokenEstimator(True)`, a fractional message overhead, and a
+  fractional truncation budget previously produced float token totals.
+- `TfidfIndex.search` now rejects float and boolean `top_k` values, which
+  previously crashed the slice or silently meant `top_k=1`.
+- Number extraction now keeps the sign of a negative value, so a balance
+  change of -4200 no longer extracts as 4200, while the hyphen inside an
+  identifier such as `TXN-48291` is still not read as a sign.
+- Sentence splitting now keeps single capital initials (`J. R. R. Tolkien`)
+  inside their sentence instead of emitting one-letter fragments.
 
 ## [0.1.0] - 2026-12-22
 
