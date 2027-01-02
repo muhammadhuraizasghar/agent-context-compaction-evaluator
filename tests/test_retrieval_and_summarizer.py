@@ -191,3 +191,21 @@ class TopKValidationTests(unittest.TestCase):
             index.search("alpha", top_k=True)
 
 
+class NegativeNumberExtractionTests(unittest.TestCase):
+    def test_negative_value_keeps_its_sign(self):
+        answer = extract_answer(
+            "The account balance change was -4200 dollars this quarter.",
+            "What was the account balance change in dollars?",
+            "number",
+        )
+        self.assertEqual(answer, "-4200")
+
+    def test_identifier_hyphen_is_not_a_sign(self):
+        answer = extract_answer(
+            "The tracking identifier TXN-48291 was issued for the shipment today.",
+            "What tracking identifier was issued for the shipment?",
+            "number",
+        )
+        self.assertEqual(answer, "48291")
+
+

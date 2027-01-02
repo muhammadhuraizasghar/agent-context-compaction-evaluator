@@ -27,7 +27,11 @@ import re
 from .text import content_tokens, split_sentences
 
 _ID_RE = re.compile(r"\b[A-Z]{2,}[-_]\d+\b")
-_NUMBER_RE = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
+# The optional leading minus keeps a negative balance or delta negative:
+# without it "-4200 dollars" extracted as "4200", flipping the fact.
+# The lookbehind stops a hyphen joining an identifier (TXN-48291) or a
+# range (10-20) from being read as a sign.
+_NUMBER_RE = re.compile(r"(?<!\w)-?\d[\d,]*(?:\.\d+)?\b")
 
 #: Minimum question/sentence content-word overlap to attempt an answer.
 MIN_OVERLAP = 2
