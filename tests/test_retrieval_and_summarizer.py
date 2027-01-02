@@ -209,3 +209,9 @@ class NegativeNumberExtractionTests(unittest.TestCase):
         self.assertEqual(answer, "48291")
 
 
+class InitialsSentenceSplitTests(unittest.TestCase):
+    def test_capital_initials_stay_in_sentence(self):
+        self.assertEqual(
+            split_sentences("J. R. R. Tolkien wrote it. Next sentence here."),
+            ["J. R. R. Tolkien wrote it.", "Next sentence here."],
+        )

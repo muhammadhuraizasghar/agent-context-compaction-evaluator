@@ -64,6 +64,12 @@ def split_sentences(text: str) -> list[str]:
         protected = _ABBREVIATION_RE.sub(
             lambda m: m.group(0).replace(".", "\x00"), protected
         )
+        # A single capital initial ("J. R. R. Tolkien") is not a sentence
+        # boundary either; without this each initial became its own
+        # one-letter sentence in summaries and answer ranking.
+        protected = re.sub(
+            r"\b([A-Z])\.(?=\s+[A-Z])", lambda m: m.group(1) + "\x00", protected
+        )
         for match in _SENTENCE_RE.findall(protected):
             sentence = match.strip(" \t")
             for bullet in ("- ", "* ", "• "):
